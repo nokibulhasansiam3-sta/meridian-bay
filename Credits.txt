@@ -1,0 +1,31 @@
+Meridian Bay: work by others that is used in the game
+
+Car models used in the traffic of Meridian Bay.
+Each one is licensed under Creative Commons Attribution 4.0 (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). They were made smaller and
+lighter for the game, and maker badges were removed where there were any.
+
+townbus: "Generic Town Bus" by own.guest, https://sketchfab.com/3d-models/14fe03d792914d51b6c6250b393c44fd
+roadster: "Mazda Miata MX-5 NA" by Lexyc16, https://sketchfab.com/3d-models/d51fcd44b74f4daf8012c41e0400c041
+ranger: "Red Expedition (UAZ Hunter)" by tafooR, https://sketchfab.com/3d-models/01de3d58f22c4f34b056c03cadb4e7d0
+minitruck: "Japanese Mini Truck" by chirag.swamy.1993, https://sketchfab.com/3d-models/d5d938791b30473498507ade5ad92066
+camper: "Breaking Bad 1986 Fleetwood Bounder RV" by ankit.baing.ab, https://sketchfab.com/3d-models/28006272fe514cb68e3a0ac2125734aa
+taxi: "2008 Baird Silver Coronet Taxicab" by aduong278, https://sketchfab.com/3d-models/d4c035d5857f4b49baf2ee27f7051a16
+bully: "3D Symbol" by sakthi1, https://sketchfab.com/3d-models/9f9055b7bd2349b899f7dd87d5a1922d
+cub: "Jeep" by cacaajsha, https://sketchfab.com/3d-models/7886c8713f39495f88b84e882592e0a5
+rubi: "Jeep Rubicon" by Armawiz, https://sketchfab.com/3d-models/178f22467bae4c729bdcc15dbc7e445d
+concept: "3D-Model_Affekta+ Deamon+2015+Concept" by greatone0506, https://sketchfab.com/3d-models/452cd113b13f4be38c75a43532713058
+van: "Van" by Jonabafor, https://sketchfab.com/3d-models/d08a67fb34964cf7be0049b63c0f5e17
+roch: "Roch Ontario X7" by oakar258, https://sketchfab.com/3d-models/7cf3226824a94b0d909a7ba0949bb5fe
+estate: "Chevy Suburban-FBI" by David_Holiday, https://sketchfab.com/3d-models/f2d0cce3acaa4643bf6a724d16e6feac
+patrol: "2001 Crown Victoria Police Interceptor Game Prop" by haoliu95, https://sketchfab.com/3d-models/9f30d360cee343efb5a441978ddb57bd
+
+Music, all CC0 1.0 (public domain), from OpenGameArt:
+a: "Chill lofi inspired" by omfgdude, https://opengameart.org/content/chill-lofi-inspired
+b: "Calm Piano 1 (Vaporware)" by The Cynic Project, cynicmusic.com
+c: "Calm Ambient 1 (Synthwave 4k)" by The Cynic Project, cynicmusic.com
+
+People and their movements: Microsoft Rocketbox Avatar Library, MIT License, Copyright (c) 2020 Microsoft (see folk/LICENSE.md)
+cafe: "Motorbike bmw r ninet" by JoeRoechow, https://sketchfab.com/3d-models/3ec4459f787d4872b263496118c9a9e0
+dual: "Motorbike 03 Export" by rogerhn, https://sketchfab.com/3d-models/18318634820b4fc2950d125788519f4d
+chop: "Harley Davidson Breakout" by FWSean, https://sketchfab.com/3d-models/7d446ec9135c4e35892714d117b37268
