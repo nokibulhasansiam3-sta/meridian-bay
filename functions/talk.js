@@ -1,0 +1,27 @@
+// Runs on Cloudflare next to the web game, at /talk. It keeps the key for the
+// language model: the browser only ever sees what a person in the street says.
+// The key is the secret GROQ_KEY in the settings of the Cloudflare project.
+const MODELS=[['openai/gpt-oss-20b',{reasoning_effort:'low'}],['qwen/qwen3.8-27b',{reasoning_effort:'none'}],['openai/gpt-oss-120b',{reasoning_effort:'low'}]]
+const FORM='\nAnswer only with JSON of this form: {"say":"your words","act":"none","town":"","move":"talk","topic":"","trust":0}. act is one of none, race, lift, route, leave. move is one of talk, laugh, angry, shrug, think, wave, accept, deny.'
+const HOME=/^https:\/\/([a-z0-9-]+\.)?meridian-bay-b1z\.pages\.dev$/,seen=new Map()
+const mine=o=>!o||o==='null'||HOME.test(o)||/^(file:|https?:\/\/(localhost|127\.0\.0\.1|appassets\.androidplatform\.net))/.test(o)
+const head=o=>({'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':o||'*','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'})
+export const onRequestOptions=({request})=>new Response(null,{status:204,headers:head(request.headers.get('Origin'))})
+export async function onRequestPost({request,env}){
+ const from=request.headers.get('Origin'),out=(status,o)=>new Response(JSON.stringify(o),{status,headers:head(from)})
+ if(!mine(from))return out(403,{no:'origin'});if(!env.GROQ_KEY)return out(503,{no:'key'})
+ // One player may speak eight times a minute.
+ const who=request.headers.get('CF-Connecting-IP')||'',now=Date.now(),l=(seen.get(who)||[]).filter(t=>now-t<60000);if(l.length>=8)return out(429,{no:'slow'});l.push(now);seen.set(who,l);if(seen.size>4000)seen.clear()
+ let q;try{const t=await request.text();if(t.length>14000)return out(413,{no:'long'});q=JSON.parse(t)}catch{return out(400,{no:'form'})}
+ if(typeof q.brief!=='string'||typeof q.text!=='string'||!q.text.trim())return out(400,{no:'form'})
+ const talk=(Array.isArray(q.talk)?q.talk:[]).slice(-10).filter(m=>Array.isArray(m)&&typeof m[1]==='string').map(([r,t])=>({role:r==='model'?'assistant':'user',content:t.slice(0,300)}))
+ const messages=[{role:'system',content:q.brief.slice(0,7000)+FORM},...talk,{role:'user',content:q.text.slice(0,300)}]
+ for(const [model,more] of MODELS){
+  try{
+   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(6000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_KEY.trim()},body:JSON.stringify({model,messages,temperature:.9,max_completion_tokens:450,response_format:{type:'json_object'},...more})})
+   if(r.status===401)return out(503,{no:'key'});if(!r.ok)continue
+   const t=(await r.json()).choices?.[0]?.message?.content,o=JSON.parse(t);if(typeof o.say==='string'&&o.say)return out(200,{say:o.say.slice(0,260),act:o.act,town:o.town,move:o.move,topic:o.topic,trust:Number.isInteger(o.trust)?o.trust:0})
+  }catch{/* the next model */}
+ }
+ return out(429,{no:'busy'})
+}
