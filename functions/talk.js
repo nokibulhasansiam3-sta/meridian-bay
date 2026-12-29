@@ -4,7 +4,7 @@
 const MODELS=[['openai/gpt-oss-20b',{reasoning_effort:'low'}],['qwen/qwen3.8-27b',{reasoning_effort:'none'}],['openai/gpt-oss-120b',{reasoning_effort:'low'}]]
 const FORM='\nAnswer only with JSON of this form: {"say":"your words","act":"none","town":"","move":"talk","topic":"","trust":0}. act is one of none, race, lift, route, leave. move is one of talk, laugh, angry, shrug, think, wave, accept, deny.'
 const HOME=/^https:\/\/([a-z0-9-]+\.)?meridian-bay-b1z\.pages\.dev$/,seen=new Map()
-const mine=o=>!o||o==='null'||HOME.test(o)||/^(file:|https?:\/\/(localhost|127\.0\.0\.1|appassets\.androidplatform\.net))/.test(o)
+const mine=o=>!o||o==='null'||HOME.test(o)||/^(file:|https?:\/\/(localhost|127\.0\.0\.1|appassets\.androidplatform\.net|meridian\.bay))/.test(o)
 const head=o=>({'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':o||'*','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'})
 export const onRequestOptions=({request})=>new Response(null,{status:204,headers:head(request.headers.get('Origin'))})
 export async function onRequestPost({request,env}){
