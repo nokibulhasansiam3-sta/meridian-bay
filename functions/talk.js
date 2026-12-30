@@ -4,6 +4,8 @@
 const MODELS=[['openai/gpt-oss-20b',{reasoning_effort:'low'}],['qwen/qwen3.8-27b',{reasoning_effort:'none'}],['openai/gpt-oss-120b',{reasoning_effort:'low'}]]
 const FORM='\nAnswer only with JSON of this form: {"say":"your words","act":"none","town":"","move":"talk","topic":"","trust":0}. act is one of none, race, lift, route, leave. move is one of talk, laugh, angry, shrug, think, wave, accept, deny.'
 const HOME=/^https:\/\/([a-z0-9-]+\.)?meridian-bay-b1z\.pages\.dev$/,seen=new Map()
+// With Bangla voices the same words come a second time, to be read aloud.
+const BN=', and add "bn": the same words as say, in natural spoken Bangla of Bangladesh, in Bengali script, numbers as words.'
 const mine=o=>!o||o==='null'||HOME.test(o)||/^(file:|https?:\/\/(localhost|127\.0\.0\.1|appassets\.androidplatform\.net|meridian\.bay))/.test(o)
 const head=o=>({'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':o||'*','Access-Control-Allow-Headers':'Content-Type','Vary':'Origin'})
 export const onRequestOptions=({request})=>new Response(null,{status:204,headers:head(request.headers.get('Origin'))})
@@ -21,12 +23,12 @@ export async function onRequestPost({request,env}){
   if(!heard)return out(422,{no:'heard'});q.text=heard}
  if(!q.text.trim())return out(400,{no:'form'})
  const talk=(Array.isArray(q.talk)?q.talk:[]).slice(-10).filter(m=>Array.isArray(m)&&typeof m[1]==='string').map(([r,t])=>({role:r==='model'?'assistant':'user',content:t.slice(0,300)}))
- const messages=[{role:'system',content:q.brief.slice(0,7000)+FORM},...talk,{role:'user',content:q.text.slice(0,300)}]
+ const messages=[{role:'system',content:q.brief.slice(0,7000)+FORM+(q.tongue==='bn'?'\nThe JSON has one more field'+BN:'')},...talk,{role:'user',content:q.text.slice(0,300)}]
  for(const [model,more] of MODELS){
   try{
-   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(6000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_KEY.trim()},body:JSON.stringify({model,messages,temperature:.9,max_completion_tokens:450,response_format:{type:'json_object'},...more})})
+   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(6000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_KEY.trim()},body:JSON.stringify({model,messages,temperature:.9,max_completion_tokens:q.tongue==='bn'?900:450,response_format:{type:'json_object'},...more})})
    if(r.status===401)return out(503,{no:'key'});if(!r.ok)continue
-   const t=(await r.json()).choices?.[0]?.message?.content,o=JSON.parse(t);if(typeof o.say==='string'&&o.say)return out(200,{heard:heard||undefined,say:o.say.slice(0,260),act:o.act,town:o.town,move:o.move,topic:o.topic,trust:Number.isInteger(o.trust)?o.trust:0})
+   const t=(await r.json()).choices?.[0]?.message?.content,o=JSON.parse(t);if(typeof o.say==='string'&&o.say)return out(200,{heard:heard||undefined,say:o.say.slice(0,260),bn:q.tongue==='bn'&&typeof o.bn==='string'&&/[\u0980-\u09ff]/.test(o.bn)?o.bn.slice(0,320):undefined,act:o.act,town:o.town,move:o.move,topic:o.topic,trust:Number.isInteger(o.trust)?o.trust:0})
   }catch{/* the next model */}
  }
  return out(429,{no:'busy'})
