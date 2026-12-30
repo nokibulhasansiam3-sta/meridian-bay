@@ -12,15 +12,21 @@ export async function onRequestPost({request,env}){
  if(!mine(from))return out(403,{no:'origin'});if(!env.GROQ_KEY)return out(503,{no:'key'})
  // One player may speak eight times a minute.
  const who=request.headers.get('CF-Connecting-IP')||'',now=Date.now(),l=(seen.get(who)||[]).filter(t=>now-t<60000);if(l.length>=8)return out(429,{no:'slow'});l.push(now);seen.set(who,l);if(seen.size>4000)seen.clear()
- let q;try{const t=await request.text();if(t.length>14000)return out(413,{no:'long'});q=JSON.parse(t)}catch{return out(400,{no:'form'})}
- if(typeof q.brief!=='string'||typeof q.text!=='string'||!q.text.trim())return out(400,{no:'form'})
+ let q;try{const t=await request.text();if(t.length>700000)return out(413,{no:'long'});q=JSON.parse(t);if(!q.sound&&t.length>14000)return out(413,{no:'long'})}catch{return out(400,{no:'form'})}
+ if(typeof q.brief!=='string'||typeof q.text!=='string')return out(400,{no:'form'})
+ // A phone that cannot listen by itself sends what was said; it is written down here and not kept.
+ let heard='';if(typeof q.sound==='string'&&q.sound){
+  let b;try{b=Uint8Array.from(atob(q.sound),c=>c.charCodeAt(0))}catch{return out(400,{no:'form'})}
+  for(const model of ['whisper-large-v3-turbo','whisper-large-v3']){try{const f=new FormData();f.append('file',new Blob([b],{type:'audio/wav'}),'said.wav');f.append('model',model);f.append('temperature','0');f.append('response_format','json');const r=await fetch('https://api.groq.com/openai/v1/audio/transcriptions',{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.GROQ_KEY.trim()},body:f});if(r.status===401)return out(503,{no:'key'});if(!r.ok)continue;heard=String((await r.json()).text||'').trim();break}catch{/* the next model */}}
+  if(!heard)return out(422,{no:'heard'});q.text=heard}
+ if(!q.text.trim())return out(400,{no:'form'})
  const talk=(Array.isArray(q.talk)?q.talk:[]).slice(-10).filter(m=>Array.isArray(m)&&typeof m[1]==='string').map(([r,t])=>({role:r==='model'?'assistant':'user',content:t.slice(0,300)}))
  const messages=[{role:'system',content:q.brief.slice(0,7000)+FORM},...talk,{role:'user',content:q.text.slice(0,300)}]
  for(const [model,more] of MODELS){
   try{
    const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(6000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_KEY.trim()},body:JSON.stringify({model,messages,temperature:.9,max_completion_tokens:450,response_format:{type:'json_object'},...more})})
    if(r.status===401)return out(503,{no:'key'});if(!r.ok)continue
-   const t=(await r.json()).choices?.[0]?.message?.content,o=JSON.parse(t);if(typeof o.say==='string'&&o.say)return out(200,{say:o.say.slice(0,260),act:o.act,town:o.town,move:o.move,topic:o.topic,trust:Number.isInteger(o.trust)?o.trust:0})
+   const t=(await r.json()).choices?.[0]?.message?.content,o=JSON.parse(t);if(typeof o.say==='string'&&o.say)return out(200,{heard:heard||undefined,say:o.say.slice(0,260),act:o.act,town:o.town,move:o.move,topic:o.topic,trust:Number.isInteger(o.trust)?o.trust:0})
   }catch{/* the next model */}
  }
  return out(429,{no:'busy'})
