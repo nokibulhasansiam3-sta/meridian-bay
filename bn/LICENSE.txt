@@ -1,0 +1,14 @@
+The Bangla voice in voice-1.gz is made of these free works:
+
+Mithi Tiny by Oomni (the voice and engine.mjs, espeak_g2p.mjs), Apache License 2.0
+  https://huggingface.co/Oomni/mithi-tiny  built on Maya2-native (Apache-2.0),
+  Kokoro-82M (Apache-2.0), misaki (Apache-2.0) and indic-bert (MIT)
+ONNX Runtime Web 1.20.1 by Microsoft, MIT License
+  https://github.com/microsoft/onnxruntime
+eSpeak NG (espeak-ng.js and its data), GNU General Public License version 3
+  https://github.com/espeak-ng/espeak-ng
+  Changed here: a locateFile function given by the caller is used first.
+worker.js and words.js next to this file are the source that joins them; the
+worker that contains eSpeak NG is under the GNU GPL version 3 as well.
+Licence texts: https://www.apache.org/licenses/LICENSE-2.0
+https://www.gnu.org/licenses/gpl-3.0.txt

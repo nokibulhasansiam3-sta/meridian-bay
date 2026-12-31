@@ -12,9 +12,13 @@ export const onRequestOptions=({request})=>new Response(null,{status:204,headers
 export async function onRequestPost({request,env}){
  const from=request.headers.get('Origin'),out=(status,o)=>new Response(JSON.stringify(o),{status,headers:head(from)})
  if(!mine(from))return out(403,{no:'origin'});if(!env.GROQ_KEY)return out(503,{no:'key'})
- // One player may speak eight times a minute.
- const who=request.headers.get('CF-Connecting-IP')||'',now=Date.now(),l=(seen.get(who)||[]).filter(t=>now-t<60000);if(l.length>=8)return out(429,{no:'slow'});l.push(now);seen.set(who,l);if(seen.size>4000)seen.clear()
- let q;try{const t=await request.text();if(t.length>700000)return out(413,{no:'long'});q=JSON.parse(t);if(!q.sound&&t.length>14000)return out(413,{no:'long'})}catch{return out(400,{no:'form'})}
+ // One player may speak sixteen times a minute, lines to translate included.
+ const who=request.headers.get('CF-Connecting-IP')||'',now=Date.now(),l=(seen.get(who)||[]).filter(t=>now-t<60000);if(l.length>=16)return out(429,{no:'slow'});l.push(now);seen.set(who,l);if(seen.size>4000)seen.clear()
+let q;try{const t=await request.text();if(t.length>700000)return out(413,{no:'long'});q=JSON.parse(t);if(!q.sound&&t.length>14000)return out(413,{no:'long'})}catch{return out(400,{no:'form'})}
+ // A line of the game itself, to be read aloud in Bangla.
+ if(typeof q.tr==='string'&&q.tr.trim()&&q.tr.length<=300){
+  for(const [model,more] of MODELS){try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(6000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+env.GROQ_KEY.trim()},body:JSON.stringify({model,messages:[{role:'system',content:'Translate what a person in the street says into natural spoken Bangla of Bangladesh. Bengali script only, names in Bengali letters, numbers as words. Answer only with JSON: {"bn":"..."}'},{role:'user',content:q.tr}],temperature:.3,max_completion_tokens:600,response_format:{type:'json_object'},...more})});if(!r.ok)continue;const o=JSON.parse((await r.json()).choices?.[0]?.message?.content);if(typeof o.bn==='string'&&/[\u0980-\u09ff]/.test(o.bn))return out(200,{bn:o.bn.slice(0,400)})}catch{/* the next model */}}
+  return out(429,{no:'busy'})}
  if(typeof q.brief!=='string'||typeof q.text!=='string')return out(400,{no:'form'})
  // A phone that cannot listen by itself sends what was said; it is written down here and not kept.
  let heard='';if(typeof q.sound==='string'&&q.sound){

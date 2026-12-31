@@ -1,0 +1,19 @@
+// Bangla text to the sounds the voice was taught, with the numbers in words.
+import {EspeakG2P} from './espeak_g2p.mjs'
+const VOCAB={';':1,':':2,',':3,'.':4,'!':5,'?':6,'—':9,'…':10,'"':11,'(':12,')':13,'“':14,'”':15,' ':16,'̃':17,'ʣ':18,'ʥ':19,'ʦ':20,'ʨ':21,'ᵝ':22,'ꭧ':23,A:24,I:25,O:31,Q:33,S:35,T:36,W:39,Y:41,'ᵊ':42,a:43,b:44,c:45,d:46,e:47,f:48,h:50,i:51,j:52,k:53,l:54,m:55,n:56,o:57,p:58,q:59,r:60,s:61,t:62,u:63,v:64,w:65,x:66,y:67,z:68,'ɑ':69,'ɐ':70,'ɒ':71,'æ':72,'β':75,'ɔ':76,'ɕ':77,'ç':78,'ɖ':80,'ð':81,'ʤ':82,'ə':83,'ɚ':85,'ɛ':86,'ɜ':87,'ɟ':90,'ɡ':92,'ɥ':99,'ɨ':101,'ɪ':102,'ʝ':103,'ɯ':110,'ɰ':111,'ŋ':112,'ɳ':113,'ɲ':114,'ɴ':115,'ø':116,'ɸ':118,'θ':119,'œ':120,'ɹ':123,'ɾ':125,'ɻ':126,'ʁ':128,'ɽ':129,'ʂ':130,'ʃ':131,'ʈ':132,'ʧ':133,'ʊ':135,'ʋ':136,'ʌ':138,'ɣ':139,'ɤ':140,'χ':142,'ʎ':143,'ʒ':147,'ʔ':148,'ˈ':156,'ˌ':157,'ː':158,'ʰ':162,'ʲ':164,'↓':169,'→':171,'↗':172,'↘':173,'ᵻ':177}
+const PUNCT=',.!?;:—…"“”()',PIDS=new Set([...PUNCT].map(c=>VOCAB[c])),SPLIT=/([,.!?;:—…"“”()])/,BY={'ɭ':'l','ʉ':'u','̩':'','+':''}
+const N='শূন্য এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ বিশ একুশ বাইশ তেইশ চব্বিশ পঁচিশ ছাব্বিশ সাতাশ আটাশ ঊনত্রিশ ত্রিশ একত্রিশ বত্রিশ তেত্রিশ চৌত্রিশ পঁয়ত্রিশ ছত্রিশ সাঁইত্রিশ আটত্রিশ ঊনচল্লিশ চল্লিশ একচল্লিশ বিয়াল্লিশ তেতাল্লিশ চুয়াল্লিশ পঁয়তাল্লিশ ছেচল্লিশ সাতচল্লিশ আটচল্লিশ ঊনপঞ্চাশ পঞ্চাশ একান্ন বায়ান্ন তিপ্পান্ন চুয়ান্ন পঞ্চান্ন ছাপ্পান্ন সাতান্ন আটান্ন ঊনষাট ষাট একষট্টি বাষট্টি তেষট্টি চৌষট্টি পঁয়ষট্টি ছেষট্টি সাতষট্টি আটষট্টি ঊনসত্তর সত্তর একাত্তর বাহাত্তর তিয়াত্তর চুয়াত্তর পঁচাত্তর ছিয়াত্তর সাতাত্তর আটাত্তর ঊনআশি আশি একাশি বিরাশি তিরাশি চুরাশি পঁচাশি ছিয়াশি সাতাশি আটাশি ঊননব্বই নব্বই একানব্বই বিরানব্বই তিরানব্বই চুরানব্বই পঁচানব্বই ছিয়ানব্বই সাতানব্বই আটানব্বই নিরানব্বই'.split(' ')
+function count(n){n=Math.floor(n);if(n<100)return N[n];const o=[];for(const [u,w] of [[1e7,'কোটি'],[1e5,'লাখ'],[1000,'হাজার']])if(n>=u){o.push(count(Math.floor(n/u))+' '+w);n%=u}if(n>=100){o.push(N[Math.floor(n/100)]+'শো');n%=100}if(n)o.push(N[n]);return o.join(' ')}
+export function plain(t){
+ t=t.normalize('NFC').replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)).replace(/(\d),(?=\d{2,3}\b)/g,'$1').replace(/\$\s*(\d+)/g,'$1 ডলার').replace(/%/g,' শতাংশ ').replace(/(\d{1,2}):(\d\d)/g,(_,h,m)=>count(+h)+'টা'+(+m?' '+count(+m)+' মিনিট':'')).replace(/(\d+)\.(\d+)/g,(_,a,b)=>count(+a)+' দশমিক '+[...b].map(d=>N[+d]).join(' ')).replace(/\d+/g,d=>d.length>9?[...d].map(q=>N[+q]).join(' '):count(+d))
+ return t.replace(/[।॥]/g,'.').replace(/\.{2,}/g,'…').replace(/[A-Za-z][A-Za-z'’]*/g,' ').replace(/[\u200c\u200d]/g,'').replace(/[*_#~|<>[\]{}\\/]/g,' ').replace(/(?<=[\p{L}\p{M}])-(?=\p{L})/gu,' ').replace(/['’‘\-–]+/g,' ').replace(/\s+([,.!?;:])/g,'$1').replace(/\s+/g,' ').trim()
+}
+export function sounds(g2p,text){
+ let ps='',ws='';for(const p of text.split(SPLIT)){if(!p)continue;if(PUNCT.includes(p)){ps=ps.trimEnd()+p+' ';ws=ws.trimEnd()+p+' ';continue}if(!p.trim())continue;ps+=g2p.g2p(p.trim(),'bn')+' ';ws+=p.trim()+' '}
+ ps=[...ps.replace(/\s+/g,' ').trim()].map(c=>BY[c]??c).filter(c=>c in VOCAB).join('');const ids=[0,...[...ps].map(c=>VOCAB[c]),0],words=[]
+ for(const g of ws.split(/\s+/).filter(Boolean)){if([...g].every(c=>PUNCT.includes(c))){if(words.length)words[words.length-1]+=g}else words.push(g)}
+ const tok_word=[];let w=-1,last=-1,inn=false;ids.forEach((t,k)=>{if(!k||k===ids.length-1||t===16){tok_word.push(-1);inn=false}else if(t===7||PIDS.has(t))tok_word.push(last);else{if(!inn){w++;inn=true}tok_word.push(w);last=w}});return {ids,ps,words,tok_word,n_groups:w+1}
+}
+// Sentences, the long ones cut at a comma.
+export function pieces(t){return plain(t).split(/(?<=[.!?…])\s+/).flatMap(s=>s.length<150?[s]:s.split(/(?<=[,;:])\s+/).reduce((a,p)=>{if(a.length&&(a.at(-1)+p).length<150)a[a.length-1]+=' '+p;else a.push(p);return a},[])).filter(s=>/\p{L}/u.test(s))}
+export {EspeakG2P}
