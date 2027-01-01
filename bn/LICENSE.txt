@@ -12,3 +12,6 @@ worker.js and words.js next to this file are the source that joins them; the
 worker that contains eSpeak NG is under the GNU GPL version 3 as well.
 Licence texts: https://www.apache.org/licenses/LICENSE-2.0
 https://www.gnu.org/licenses/gpl-3.0.txt
+
+The readings of the boards (boards-1) were made with VITS Rasa 13 by AI4Bharat,
+Creative Commons Attribution 4.0 International, https://huggingface.co/ai4bharat/vits_rasa_13
